@@ -14,8 +14,4 @@ public record MovieResponse(
         return new MovieResponse(m.getId(), m.getTitle(), m.getGenre(), m.getDurationMin(),
                 m.getAgeRating(), m.getReleaseDate());
     }
-
-    public static ShowtimeResponse from(Showtime s) {
-        return new ShowtimeResponse(s.getId(), s.getRoomName(), s.getStartTime(), s.getPrice(), s.getAvailableSeats());
-    }
 }

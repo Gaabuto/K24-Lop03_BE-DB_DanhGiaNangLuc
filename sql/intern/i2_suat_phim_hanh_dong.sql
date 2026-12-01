@@ -1,5 +1,9 @@
 -- I2. Suất chiếu phim hành động từ 04/12 đến 06/12 (xem đề). Viết MỘT câu SELECT bên dưới, kết thúc bằng dấu ;
-select title, room_name, start_time
-from showtimes
-where genre = 'ACTION' and start_time between '2023-12-04 00:00:00' and '2023-12-06 23:59:59'
-order by start_time asc, room_name asc;
+SELECT m.title, r.name AS room_name, s.start_time
+FROM showtimes s
+JOIN movies m ON m.id = s.movie_id
+JOIN rooms r ON r.id = s.room_id
+WHERE m.genre = 'ACTION'
+  AND s.start_time >= '2026-12-04 00:00:00'
+  AND s.start_time < '2026-12-07 00:00:00'
+ORDER BY s.start_time ASC, r.name ASC;

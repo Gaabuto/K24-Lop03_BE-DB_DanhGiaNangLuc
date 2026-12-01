@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.rikkei.cinemabox.common.PageResponse;
 import vn.rikkei.cinemabox.common.ResourceNotFoundException;
+import vn.rikkei.cinemabox.common.ConflictException;
 
 @Service
 @Transactional(readOnly = true)
@@ -26,7 +27,15 @@ public class CustomerService {
     }
 
     @Transactional
-    public CustomerResponse create(Customer customer) {
+    public CustomerResponse create(CustomerRequest request) {
+        if (customerRepository.existsByEmail(request.email())) {
+            throw new ConflictException("Email đã tồn tại");
+        }
+        Customer customer = new Customer();
+        customer.setFullName(request.fullName().trim());
+        customer.setEmail(request.email());
+        customer.setPhone(request.phone());
+        customer.setMemberLevel(request.memberLevel() == null ? "STANDARD" : request.memberLevel());
         return CustomerResponse.from(customerRepository.save(customer));
     }
 
@@ -36,14 +45,13 @@ public class CustomerService {
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
         Page<Customer> customerPage;
-        if (memberLevel == null || memberLevel.isBlank()) {
+        if (memberLevel == null) {
             customerPage = customerRepository.findAll(pageable);
         } else {
-            String level = memberLevel.trim().toUpperCase();
-            if (!level.equals("STANDARD") && !level.equals("GOLD")) {
+            if (!memberLevel.equals("STANDARD") && !memberLevel.equals("GOLD")) {
                 throw new IllegalArgumentException("memberLevel không hợp lệ");
             }
-            customerPage = customerRepository.findByMemberLevel(level, pageable);
+            customerPage = customerRepository.findByMemberLevel(memberLevel, pageable);
         }
         List<CustomerResponse> content = customerPage.getContent().stream()
                 .map(CustomerResponse::from)
